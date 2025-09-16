@@ -356,6 +356,15 @@ jobs:
           echo "=== Checking PHP configuration ==="
           php --ini
 
+          echo "=== Looking for PIE-generated ini files ==="
+          if [[ "${{ matrix.host.OS }}" == "macos" ]]; then
+            find /opt/homebrew/etc/php* /usr/local/etc/php* -name "*valkey*" 2>/dev/null || echo "No valkey ini files found"
+            find /opt/homebrew/etc/php* /usr/local/etc/php* -name "*valkey*" 2>/dev/null || echo "No valkey ini files in /usr/local"
+          else
+            find /etc/php* -name "*valkey*" 2>/dev/null || echo "No valkey ini files found"
+            find /usr/local/etc/php* -name "*valkey*" 2>/dev/null || echo "No valkey ini files in /usr/local"
+          fi
+
           echo "=== Manually enabling extension with error detection ==="
           php -d extension=valkey_glide -m 2>&1 | tee manual_load.log
 
